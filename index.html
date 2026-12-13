@@ -117,6 +117,9 @@
   .rank-sub{color:var(--sub);font-weight:500;line-height:1.7;margin:0 0 20px}
   .result-btns{display:grid;gap:10px;max-width:440px;margin:0 auto}
   .ghost-btn{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-weight:900}
+  .quiz-exit-row{display:none}
+  body.quiz-active .quiz-exit-row{display:block}
+  .quiz-exit-row .ghost-btn{display:block;width:100%;max-width:440px;margin:0 auto}
   .sound-note{font-weight:700}
   .review{padding:4px 20px 22px}
   .review h3{font-size:16px;font-weight:900;margin:14px 0 10px}
@@ -172,6 +175,7 @@
     }
     body.quiz-active .sign{flex:none}
     body.quiz-active .foot{display:none}
+    body.quiz-active .quiz-exit-row{flex:none;margin-top:auto;padding-top:8px}
     #quizScreen{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}
     #quizScreen .progress{flex:none;padding:10px 12px 0;gap:8px}
     #quizScreen .qnum{font-size:14px}
@@ -363,6 +367,9 @@
       <button class="big-btn" id="nextBtn" type="button">次の問題へ</button>
     </div>
   </section>
+  <div class="quiz-exit-row">
+    <button class="ghost-btn" id="quizExitBtn" type="button">終了する</button>
+  </div>
 
   <section class="card" id="resultScreen" hidden>
     <div class="result-body">
@@ -374,6 +381,7 @@
         <button class="big-btn" id="retryBtn" type="button">もう一度挑戦する</button>
         <button class="ghost-btn" id="retryWrongBtn" type="button" hidden>間違えた問題だけもう一度</button>
         <button class="ghost-btn" id="backBtn" type="button">設定に戻る</button>
+        <button class="ghost-btn" id="resultExitBtn" type="button">終了する</button>
       </div>
     </div>
     <div class="review">
@@ -1234,13 +1242,17 @@ $("retryWrongBtn").addEventListener("click",function(){
   startBgm();
   startQuiz(results.filter(function(r){return !r.ok;}).map(function(r){return r.idx;}));
 });
-$("backBtn").addEventListener("click",function(){
+function returnToStart(){
   document.body.classList.remove("quiz-active");
+  $("quizScreen").hidden=true;
   $("resultScreen").hidden=true;
   $("scoreBox").hidden=true;
   $("startScreen").hidden=false;
   window.scrollTo(0,0);
-});
+}
+$("backBtn").addEventListener("click",returnToStart);
+$("quizExitBtn").addEventListener("click",returnToStart);
+$("resultExitBtn").addEventListener("click",returnToStart);
 $("hintBtn").addEventListener("click",function(){
   $("hintText").classList.add("show");
   $("hintBtn").hidden=true;
