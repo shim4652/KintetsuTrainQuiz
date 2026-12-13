@@ -47,8 +47,6 @@
   .sign h1{margin:0;font-size:clamp(20px,4.5vw,28px);font-weight:900;letter-spacing:.04em;line-height:1.2;white-space:nowrap}
   .bgm-btn{flex:none;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:14px;min-height:44px;white-space:nowrap}
   .bgm-btn[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
-  .opening-btn{flex:none;border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:6px 18px;font-weight:900;font-size:15px;line-height:1.25;text-align:center;min-height:44px;white-space:nowrap}
-  .opening-btn:active{transform:translateY(1px)}
   .progress .score{flex:none;display:flex;align-items:baseline;gap:4px;font-weight:900;white-space:nowrap}
   .progress .score b{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
   .progress .score span{font-size:12px;color:var(--sub)}
@@ -133,7 +131,6 @@
   .foot{margin-top:16px;text-align:center;color:var(--sub);font-size:12px;line-height:1.7;padding:0 8px}
   [hidden]{display:none !important}
   @media (max-width:760px){
-    /* タイトルと「オープニングを聞く」は1行に並べる */
     .sign{flex-wrap:nowrap}
     .sign-title{flex:0 1 auto;min-width:0}
     .sign-actions{flex:none;flex-wrap:nowrap;margin-left:auto}
@@ -144,7 +141,6 @@
     .sign-title{gap:10px}
     .sign h1{font-size:clamp(14px,4.4vw,19px);letter-spacing:.01em}
     .sign-actions{gap:6px}
-    .opening-btn{font-size:clamp(11.5px,3.45vw,14px);padding:6px 8px}
     .bgm-btn{font-size:clamp(10.5px,3vw,13px);padding:6px 7px}
     .btn-note{display:none}
     .review-item{flex-wrap:wrap}
@@ -156,7 +152,6 @@
   }
   @media (max-width:340px){
     .sign h1{font-size:4.2vw}
-    .opening-btn{font-size:3.3vw;padding:6px 6px}
     .bgm-btn{font-size:2.8vw;padding:6px 5px}
   }
   @media (max-width:400px){
@@ -210,7 +205,7 @@
     body.quiz-active .sign{padding:8px 14px 12px}
     body.quiz-active .sign .mark{width:36px;height:36px;font-size:16px}
     body.quiz-active .sign h1{font-size:20px}
-    body.quiz-active .opening-btn,body.quiz-active .bgm-btn{min-height:40px}
+    body.quiz-active .bgm-btn{min-height:40px}
     #quizScreen{margin-top:6px}
     #quizScreen .progress{padding-top:8px}
     #quizScreen .photo{min-height:52px;margin-top:6px}
@@ -230,7 +225,6 @@
       <h1>電車 名前当てクイズ</h1>
     </div>
     <div class="sign-actions">
-      <button class="opening-btn" id="openingBtn" type="button"><span class="btn-note" aria-hidden="true">♪ </span>オープニングを聞く</button>
       <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true" aria-label="BGMのオン・オフ"><span class="btn-note" aria-hidden="true">♪ </span>BGM</button>
     </div>
   </header>
@@ -242,16 +236,10 @@
     </div>
     <div class="start-body">
       <p>写真を見て、電車の名前を4つの選択肢から選んでください。近鉄電車は特急・一般車・ケーブルカー・事業用車まで現役の全形式が登場します。他社の電車も混ざる「全部」モードと、近鉄だけの「近鉄全車両」モードが選べます。</p>
-      <div class="chips">
-        <span class="chip">全76問プール</span>
-        <span class="chip">うち近鉄67問・全95形式名</span>
-        <span class="chip">4択・ヒントあり</span>
-        <span class="chip">出題順は毎回シャッフル</span>
-      </div>
       <p class="opt-label">出題範囲</p>
       <div class="seg" id="rangeSeg" role="group" aria-label="出題範囲">
-        <button type="button" data-range="all" aria-pressed="true">全部（76問）</button>
-        <button type="button" data-range="kintetsu" aria-pressed="false">近鉄全車両（67問）</button>
+        <button type="button" data-range="all" aria-pressed="false">全部（76問）</button>
+        <button type="button" data-range="kintetsu" aria-pressed="true">近鉄全車両（67問）</button>
       </div>
       <p class="opt-label">問題数</p>
       <div class="seg" id="countSeg" role="group" aria-label="問題数">
@@ -479,7 +467,7 @@ var QUESTIONS = RAW.map(function(r){
 var KINTETSU = QUESTIONS.map(function(q,i){return i;}).filter(function(i){return QUESTIONS[i].cat!=="O";});
 
 var order=[], pos=0, score=0, streak=0, answered=false, results=[];
-var rangeSel="all", countSel=10, lastPool=null;
+var rangeSel="kintetsu", countSel=10, lastPool=null;
 var $=function(id){return document.getElementById(id);};
 
 function shuffle(a){
@@ -1178,8 +1166,7 @@ function chime(ok,q){
 function onGesture(e){
   var t=e.target;
   var onBgmBtn=!!(t&&t.closest&&t.closest("#bgmBtn"));
-  var onOpeningBtn=!!(t&&t.closest&&t.closest("#openingBtn"));
-  if(bgmOn||onOpeningBtn){
+  if(bgmOn){
     if(e.type==="click")unlockAudio();
     else ensureAudio(false);
   }
@@ -1210,10 +1197,6 @@ $("bgmBtn").addEventListener("click",function(){
     stopOpening(); stopBgm(); pauseSilentAudio();
   }
 });
-$("openingBtn").addEventListener("click",function(){
-  if(openingActive())return;
-  playOpening();
-});
 
 /* ===== 設定・操作 ===== */
 function segWire(id,fn){
@@ -1229,6 +1212,7 @@ segWire("rangeSeg",function(b){
   rangeSel=b.getAttribute("data-range");
   $("allCountBtn").textContent="全問（"+poolFor(rangeSel).length+"問）";
 });
+$("allCountBtn").textContent="全問（"+poolFor(rangeSel).length+"問）";
 segWire("countSeg",function(b){countSel=Number(b.getAttribute("data-count"));});
 
 $("startBtn").addEventListener("click",function(){
@@ -1250,9 +1234,18 @@ function returnToStart(){
   $("startScreen").hidden=false;
   window.scrollTo(0,0);
 }
+function finishApp(){
+  bgmOn=false;
+  stopOpening();
+  stopBgm();
+  pauseSilentAudio();
+  if(audioCtx&&audioCtx.state!=="closed")audioCtx.close();
+  window.close();
+  if(!window.closed)document.documentElement.replaceChildren();
+}
 $("backBtn").addEventListener("click",returnToStart);
-$("quizExitBtn").addEventListener("click",returnToStart);
-$("resultExitBtn").addEventListener("click",returnToStart);
+$("quizExitBtn").addEventListener("click",finishApp);
+$("resultExitBtn").addEventListener("click",finishApp);
 $("hintBtn").addEventListener("click",function(){
   $("hintText").classList.add("show");
   $("hintBtn").hidden=true;
