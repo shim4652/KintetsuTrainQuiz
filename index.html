@@ -114,6 +114,7 @@
   .result-btns{display:grid;gap:10px;max-width:440px;margin:0 auto}
   .ghost-btn{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-weight:900}
   .opening-btn{display:block;width:100%;margin-top:10px;font-size:15px}
+  .sound-note{font-weight:700}
   .review{padding:4px 20px 22px}
   .review h3{font-size:16px;font-weight:900;margin:14px 0 10px}
   .review-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -177,6 +178,7 @@
       </div>
       <button class="big-btn" id="startBtn" type="button">クイズをはじめる</button>
       <button class="ghost-btn opening-btn" id="openingBtn" type="button">♪ オープニング音を聞く（近鉄名古屋駅・伊勢志摩方面）</button>
+      <p class="note sound-note">音が出ないときは：iPhoneの消音モード（側面スイッチ、またはコントロールセンターの消音）を解除して音量を上げ、もう一度タップしてください。音は最初のタップで鳴り始めます。</p>
       <p class="note">最初のタップ／スタート時に、近鉄名古屋駅の伊勢志摩方面特急で使われる案内音をイメージしたオープニングが鳴ります。ウェストミンスターチャイムに続いて、ヴィクター・ヤング作曲「Around the World」の冒頭の旋律が流れます。これは近鉄公式ホームページやYouTubeの音源ファイルを使ったものではなく、近鉄の編曲・録音をコピーしたものでもありません。旋律をもとに、このページの中でWebAudioで自前に合成した音です。その後のBGMは、発車メロディ風のオリジナル曲に車輪の「ガタンゴトン」を合わせた生成音楽で、右上の「♪ BGM」で止められます。正解すると、その車両ごとに音程・音色・鳴らし方の違う汽笛が鳴ります（実車の録音ではなく、車両のタイプに合わせて合成した音です）。近鉄の車両は2026年12月時点の現役形式をすべて収録しています。写真で見分けのつかない派生形式（1220系・6400系など）は1問にまとめ、答えに全形式名を併記しています。</p>
     </div>
   </section>
@@ -612,20 +614,91 @@ var MELODY=[659.25,0,783.99,0,880.00,783.99,659.25,0,
             587.33,0,659.25,0,523.25,0,0,0,
             440.00,0,523.25,0,659.25,587.33,523.25,0,
             587.33,493.88,587.33,0,783.99,0,0,0];
-function ensureAudio(){
+/* ===== iPhone（iOS Safari / WebView）で音を鳴らすための解錠 =====
+   iOSでは、タップ等のユーザー操作の中で同期的にAudioContextを生成・
+   resumeし、無音バッファを再生しないと音が解錠されないことがある。
+   またWebAudioは消音モード（マナーモード）で止まる場合があるため、
+   audioSessionをplaybackにし、ほぼ無音の音声を<audio>で流し続けて
+   再生用セッションに切り替える。 */
+var silentAudio=null;
+function setPlaybackSession(){
+  try{
+    if(navigator.audioSession)navigator.audioSession.type="playback";
+  }catch(e){}
+}
+function makeSilentAudio(){
+  if(silentAudio)return silentAudio;
+  try{
+    var rate=8000, n=rate; /* 1秒 */
+    var buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+    var wstr=function(off,s){
+      for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));
+    };
+    wstr(0,"RIFF"); v.setUint32(4,36+n*2,true);
+    wstr(8,"WAVE"); wstr(12,"fmt ");
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+    v.setUint16(32,2,true); v.setUint16(34,16,true);
+    wstr(36,"data"); v.setUint32(40,n*2,true);
+    for(var i=0;i<n;i++)v.setInt16(44+i*2,(i%2?1:-1),true); /* ほぼ無音 */
+    var a=document.createElement("audio");
+    a.src=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+    a.loop=true; a.preload="auto"; a.volume=1;
+    a.setAttribute("playsinline","");
+    a.setAttribute("webkit-playsinline","");
+    a.setAttribute("aria-hidden","true");
+    a.style.display="none";
+    document.body.appendChild(a);
+    silentAudio=a;
+  }catch(e){silentAudio=null;}
+  return silentAudio;
+}
+function playSilentAudio(){
+  var a=makeSilentAudio();
+  if(!a||!a.paused)return;
+  try{
+    var p=a.play();
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function pauseSilentAudio(){
+  if(silentAudio&&!silentAudio.paused){
+    try{silentAudio.pause();}catch(e){}
+  }
+}
+function resumeAudio(){
+  if(!audioCtx||audioCtx.state==="running")return null;
+  try{
+    var p=audioCtx.resume();
+    if(p&&p.catch)p.catch(function(){});
+    return p;
+  }catch(e){return null;}
+}
+function ensureAudio(withMedia){
+  setPlaybackSession();
   if(!audioCtx){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC)return false;
-    audioCtx=new AC();
+    try{audioCtx=new AC();}catch(e){return false;}
     var comp=audioCtx.createDynamicsCompressor();
     comp.connect(audioCtx.destination);
     audioCtx._out=comp;
     var master=audioCtx.createGain(); master.gain.value=0.9; master.connect(comp);
     audioCtx._master=master;
   }
-  if(audioCtx.state==="suspended")audioCtx.resume();
+  /* "suspended"だけでなくiOS特有の"interrupted"からも復帰させる */
+  resumeAudio();
+  /* ユーザー操作の中で無音バッファを同期再生して解錠する */
+  try{
+    var src=audioCtx.createBufferSource();
+    src.buffer=audioCtx.createBuffer(1,1,audioCtx.sampleRate);
+    src.connect(audioCtx.destination);
+    src.start(0);
+  }catch(e){}
+  if(withMedia)playSilentAudio();
   return true;
 }
+function unlockAudio(){return ensureAudio(true);}
 function tone(freq,t,dur,type,vol){
   var o=audioCtx.createOscillator(), g=audioCtx.createGain();
   o.type=type; o.frequency.value=freq;
@@ -659,6 +732,11 @@ function scheduleStep(s,t){
   if(beat%2===0){clack(t,0.10);clack(t+0.09,0.07);}
 }
 function bgmLoop(){
+  /* 解錠前・中断中は進めない（復帰時に過去の音が一斉に鳴るのを防ぐ） */
+  if(!audioCtx||audioCtx.state!=="running")return;
+  if(nextNoteTime<audioCtx.currentTime-0.1){
+    nextNoteTime=audioCtx.currentTime+0.06;
+  }
   while(nextNoteTime<audioCtx.currentTime+0.25){
     scheduleStep(step,nextNoteTime);
     nextNoteTime+=SPB; step=(step+1)%32;
@@ -666,15 +744,24 @@ function bgmLoop(){
 }
 var bgmDelayTimer=null;
 function startBgm(){
-  if(!bgmOn||bgmTimer||bgmDelayTimer||!ensureAudio())return;
+  if(!bgmOn||bgmTimer||bgmDelayTimer||!ensureAudio(true))return;
   /* オープニングが鳴っている間はBGMを重ねず、終わってから始める */
-  var wait=openingEndsAt-audioCtx.currentTime;
+  var wait=openingPending?0.3:openingEndsAt-audioCtx.currentTime;
   if(wait>0.05){
     bgmDelayTimer=setTimeout(function(){bgmDelayTimer=null;startBgm();},wait*1000);
     return;
   }
+  if(audioCtx.state!=="running"){
+    /* 解錠が完了してから始める。失敗しても次のタップで再試行できる */
+    var p=resumeAudio();
+    if(p&&p.then)p.then(function(){
+      if(audioCtx.state==="running")startBgm();
+    },function(){});
+    return;
+  }
   step=0; nextNoteTime=audioCtx.currentTime+0.06;
   bgmTimer=setInterval(bgmLoop,80);
+  bgmLoop();
 }
 function stopBgm(){
   if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
@@ -687,6 +774,7 @@ function stopBgm(){
    「Around the World」の冒頭の旋律を、鐘とオルゴール風の音色で
    WebAudioにより自前に合成する。 */
 var openingPlayed=false, openingEndsAt=0, openingBus=null;
+var openingPending=false, openingSeq=0;
 function bellTone(freq,t,dur,vol,bus){
   /* 鐘らしい倍音を重ね、長く減衰させる */
   [[1,1],[2,0.45],[2.99,0.22],[4.16,0.10],[5.43,0.05]].forEach(function(part){
@@ -727,6 +815,8 @@ function openingActive(){
   return !!(audioCtx && audioCtx.currentTime<openingEndsAt);
 }
 function stopOpening(){
+  openingSeq++; /* 解錠待ちのオープニングも取り消す */
+  openingPending=false;
   if(openingBus){
     try{openingBus.disconnect();}catch(e){}
     openingBus=null;
@@ -734,9 +824,20 @@ function stopOpening(){
   openingEndsAt=0;
 }
 function playOpening(){
-  if(!ensureAudio()||openingActive())return false;
-  stopBgm();
+  if(openingActive()||openingPending)return false;
+  if(!ensureAudio(true))return false;
   openingPlayed=true;
+  openingPending=true;
+  var seq=++openingSeq;
+  var schedule=function(){
+    if(seq!==openingSeq)return;
+    openingPending=false;
+    if(audioCtx.state!=="running"){
+      /* 解錠できなかったら「再生済み」にせず、次のタップで再試行する */
+      openingPlayed=false;
+      return;
+    }
+    stopBgm();
   var bus=audioCtx.createGain(); bus.gain.value=1;
   bus.connect(audioCtx._out);
   openingBus=bus;
@@ -776,7 +877,24 @@ function playOpening(){
   /* 最後に主音の鐘をひとつ重ねて案内らしく締める */
   bellTone(523.25,cur-0.5*beat,1.8,0.07,bus);
   openingEndsAt=cur+0.55;
-  if(bgmOn)startBgm();
+  if(bgmOn){
+    startBgm();
+  }else{
+    /* BGMオフで単体再生したときは、終わったら無音ループも止める */
+    var ms=Math.max(0,(openingEndsAt-audioCtx.currentTime)*1000);
+    setTimeout(function(){
+      if(!bgmOn&&!openingActive()&&!openingPending)pauseSilentAudio();
+    },ms+200);
+  }
+  };
+  if(audioCtx.state==="running"){
+    schedule();
+  }else{
+    /* 解錠が終わってから鳴らす（凍った時計に予約して無音になるのを防ぐ） */
+    var p=resumeAudio();
+    if(p&&p.then)p.then(schedule,schedule);
+    else schedule();
+  }
   return true;
 }
 /* ===== 正解時の汽笛：車両ごとに音色を変えて合成する =====
@@ -949,23 +1067,58 @@ function playWhistle(q){
   }
 }
 function chime(ok,q){
-  if(!bgmOn||!ensureAudio())return;
-  if(ok){playWhistle(q);return;}
-  var t=audioCtx.currentTime+0.02;
-  tone(220,t,0.4,"sine",0.10);tone(174.61,t+0.16,0.55,"sine",0.10);
+  if(!bgmOn||!ensureAudio(true))return;
+  var play=function(){
+    if(audioCtx.state!=="running")return;
+    if(ok){playWhistle(q);return;}
+    var t=audioCtx.currentTime+0.02;
+    tone(220,t,0.4,"sine",0.10);tone(174.61,t+0.16,0.55,"sine",0.10);
+  };
+  if(audioCtx.state==="running"){
+    play();
+  }else{
+    var p=resumeAudio();
+    if(p&&p.then)p.then(play,play);
+    else play();
+  }
 }
-document.addEventListener("pointerdown",function(e){
-  if(!bgmOn)return;
-  if(e.target.closest && e.target.closest("#bgmBtn"))return;
-  if(!openingPlayed)playOpening(); else startBgm();
-},{once:true});
+/* すべてのタップで解錠を試みる（1回きりにしない：iOSでは電話着信や
+   バックグラウンド復帰で再び止まるため）。iOSで解錠に効くのは
+   touchend/clickで、pointerdownだけでは効かない場合がある。
+   キャプチャ段階で処理し、各ボタンの処理より先に解錠を済ませる。 */
+function onGesture(e){
+  var t=e.target;
+  var onBgmBtn=!!(t&&t.closest&&t.closest("#bgmBtn"));
+  var onOpeningBtn=!!(t&&t.closest&&t.closest("#openingBtn"));
+  if(bgmOn||onOpeningBtn){
+    if(e.type==="click")unlockAudio();
+    else ensureAudio(false);
+  }
+  if(e.type!=="click"||onBgmBtn||!bgmOn)return;
+  if(!openingPlayed&&!$("startScreen").hidden)playOpening();
+  else startBgm();
+}
+document.addEventListener("touchend",onGesture,{capture:true,passive:true});
+document.addEventListener("pointerup",onGesture,{capture:true,passive:true});
+document.addEventListener("click",onGesture,true);
+document.addEventListener("keydown",function(){
+  if(bgmOn)unlockAudio();
+},true);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden||!bgmOn||!audioCtx)return;
+  setPlaybackSession();
+  resumeAudio();
+  playSilentAudio();
+  if(!bgmTimer&&!openingActive()&&!openingPending)startBgm();
+});
 $("bgmBtn").addEventListener("click",function(){
   bgmOn=!bgmOn;
   this.setAttribute("aria-pressed",bgmOn?"true":"false");
   if(bgmOn){
-    if(!openingPlayed)playOpening(); else startBgm();
+    if(!openingPlayed&&!$("startScreen").hidden)playOpening();
+    else startBgm();
   }else{
-    stopOpening(); stopBgm();
+    stopOpening(); stopBgm(); pauseSilentAudio();
   }
 });
 $("openingBtn").addEventListener("click",function(){
