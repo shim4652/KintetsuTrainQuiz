@@ -35,9 +35,12 @@
   .wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
   .sign{
     background:var(--navy);color:#fff;border-radius:14px;
-    padding:14px 18px;display:flex;align-items:center;gap:14px;
+    padding:14px 18px 20px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;
     box-shadow:var(--shadow);position:relative;overflow:hidden;
   }
+  .sign-title{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:min(100%,280px)}
+  .sign-title>div{min-width:0}
+  .sign-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
   .sign::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
     background:repeating-linear-gradient(90deg,var(--accent) 0 56px,#f2b705 56px 112px,#0e7c4a 112px 168px,#2470b8 168px 224px)}
   .sign .mark{flex:none;width:46px;height:46px;border:3px solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px}
@@ -46,8 +49,11 @@
   .sign .score{text-align:right;flex:none}
   .sign .score b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
   .sign .score span{display:block;font-size:11px;color:#b9cbdb;font-weight:700}
-  .bgm-btn{flex:none;margin-left:auto;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:14px;min-height:40px}
+  .bgm-btn{flex:none;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:14px;min-height:44px;white-space:nowrap}
   .bgm-btn[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+  .opening-btn{flex:none;border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:6px 18px;font-weight:900;font-size:15px;line-height:1.25;text-align:left;min-height:48px}
+  .opening-btn:active{transform:translateY(1px)}
+  .opening-btn .opening-sub{display:block;font-size:11px;font-weight:700;color:rgba(255,255,255,.88);letter-spacing:.02em}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-top:16px;overflow:hidden}
   .hero{position:relative}
   .hero img{display:block;width:100%;aspect-ratio:16/8.2;object-fit:cover}
@@ -113,7 +119,6 @@
   .rank-sub{color:var(--sub);font-weight:500;line-height:1.7;margin:0 0 20px}
   .result-btns{display:grid;gap:10px;max-width:440px;margin:0 auto}
   .ghost-btn{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-weight:900}
-  .opening-btn{display:block;width:100%;margin-top:10px;font-size:15px}
   .sound-note{font-weight:700}
   .review{padding:4px 20px 22px}
   .review h3{font-size:16px;font-weight:900;margin:14px 0 10px}
@@ -126,7 +131,18 @@
   .badge.ng{background:var(--ng-bg);color:var(--ng)}
   .foot{margin-top:16px;text-align:center;color:var(--sub);font-size:12px;line-height:1.7;padding:0 8px}
   [hidden]{display:none !important}
+  @media (max-width:760px){
+    /* 狭い画面ではタイトルを上段、操作ボタンを下段に回して収める */
+    .sign-title{flex-basis:100%}
+    .sign-actions{flex-basis:100%;margin-left:60px}
+    .opening-btn{flex:1 1 200px}
+  }
   @media (max-width:620px){
+    .wrap{padding:12px 10px 32px}
+    .sign{padding:12px 14px 18px}
+    .sign-title{gap:10px}
+    .sign .mark{width:40px;height:40px;font-size:18px}
+    .sign-actions{margin-left:50px}
     .choices{grid-template-columns:1fr}
     .photo{margin:12px 14px 0}
     .progress,.qtext{padding-left:14px;padding-right:14px}
@@ -134,8 +150,17 @@
     .explain{margin-left:14px;margin-right:14px}
     .hint{margin-left:14px;margin-right:14px}
     .sign .score b{font-size:20px}
-    .sign p{display:none}
+    .sign p{font-size:11.5px}
     .bgm-btn{padding:6px 12px}
+    .review-item{flex-wrap:wrap}
+    .review-item img{width:76px;height:52px}
+    .review-item .badge{margin-left:0}
+  }
+  @media (max-width:400px){
+    .sign-actions{margin-left:0}
+    .opening-btn{flex-basis:170px;padding:6px 14px;font-size:14px}
+    .start-body{padding:16px 14px}
+    .seg button{padding:8px 13px;font-size:14px}
   }
   @media (prefers-reduced-motion: reduce){.bar i{transition:none}}
 </style>
@@ -143,13 +168,18 @@
 <body>
 <div class="wrap">
   <header class="sign">
-    <div class="mark" aria-hidden="true">電</div>
-    <div>
-      <h1>電車 名前当てクイズ</h1>
-      <p>近鉄の全車両＋東海・近畿の電車、全76問プール</p>
+    <div class="sign-title">
+      <div class="mark" aria-hidden="true">電</div>
+      <div>
+        <h1>電車 名前当てクイズ</h1>
+        <p>近鉄の全車両＋東海・近畿の電車、全76問プール</p>
+      </div>
     </div>
-    <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true">♪ BGM</button>
-    <div class="score" id="scoreBox" hidden><b id="scoreNow">0</b><span>正解</span></div>
+    <div class="sign-actions">
+      <button class="opening-btn" id="openingBtn" type="button">♪ オープニングを聞く<span class="opening-sub">近鉄名古屋駅・伊勢志摩方面</span></button>
+      <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true">♪ BGM</button>
+      <div class="score" id="scoreBox" hidden><b id="scoreNow">0</b><span>正解</span></div>
+    </div>
   </header>
 
   <section class="card" id="startScreen">
@@ -177,7 +207,6 @@
         <button type="button" data-count="0" aria-pressed="false" id="allCountBtn">全問（76問）</button>
       </div>
       <button class="big-btn" id="startBtn" type="button">クイズをはじめる</button>
-      <button class="ghost-btn opening-btn" id="openingBtn" type="button">♪ オープニング音を聞く（近鉄名古屋駅・伊勢志摩方面）</button>
       <p class="note sound-note">音が出ないときは：iPhoneの消音モード（側面スイッチ、またはコントロールセンターの消音）を解除して音量を上げ、もう一度タップしてください。音は最初のタップで鳴り始めます。</p>
       <p class="note">最初のタップ／スタート時に、近鉄名古屋駅の伊勢志摩方面特急で使われる案内音をイメージしたオープニングが鳴ります。ウェストミンスターチャイムに続いて、ヴィクター・ヤング作曲「Around the World」の冒頭の旋律が流れます。これは近鉄公式ホームページやYouTubeの音源ファイルを使ったものではなく、近鉄の編曲・録音をコピーしたものでもありません。旋律をもとに、このページの中でWebAudioで自前に合成した音です。その後のBGMは、発車メロディ風のオリジナル曲に車輪の「ガタンゴトン」を合わせた生成音楽で、右上の「♪ BGM」で止められます。正解すると、その車両ごとに音程・音色・鳴らし方の違う汽笛が鳴ります（実車の録音ではなく、車両のタイプに合わせて合成した音です）。近鉄の車両は2026年12月時点の現役形式をすべて収録しています。写真で見分けのつかない派生形式（1220系・6400系など）は1問にまとめ、答えに全形式名を併記しています。</p>
     </div>
