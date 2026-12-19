@@ -15,6 +15,7 @@
     --line:#d3dde5; --navy:#12283d; --accent:#e4571d; --accent-ink:#fff;
     --ok:#0e7c4a; --ok-bg:#e2f4ea; --ng:#c0392b; --ng-bg:#fbe7e4;
     --chip:#eef3f7; --shadow:0 10px 30px rgba(18,40,61,.14);
+    --list-btn-bg:#dbeaf6; --list-btn-bg-hover:#c9e0f2; --list-btn-line:#9fc3e0; --list-btn-ink:#123a5c;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -22,6 +23,7 @@
       --line:#2a3a49; --navy:#0a1a2a; --accent:#ff7a3c;
       --ok:#3ecf8e; --ok-bg:#123527; --ng:#ff8a7a; --ng-bg:#3d1d18;
       --chip:#1e2e3e; --shadow:0 10px 30px rgba(0,0,0,.45);
+      --list-btn-bg:#1c3a54; --list-btn-bg-hover:#24486a; --list-btn-line:#3a648c; --list-btn-ink:#d9ecfa;
     }
   }
   *{box-sizing:border-box}
@@ -32,7 +34,7 @@
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button{font:inherit;cursor:pointer;min-height:44px}
-  .wrap{max-width:880px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:18px 16px 40px}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
   .sign{
     background:var(--navy);color:#fff;border-radius:14px;
     padding:14px 18px 20px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;
@@ -47,6 +49,8 @@
   .sign h1{margin:0;font-size:clamp(20px,4.5vw,28px);font-weight:900;letter-spacing:.04em;line-height:1.2;white-space:nowrap}
   .bgm-btn{flex:none;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font-weight:900;font-size:14px;min-height:44px;white-space:nowrap}
   .bgm-btn[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+  .opening-btn{flex:none;border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:6px 18px;font-weight:900;font-size:15px;line-height:1.25;text-align:center;min-height:44px;white-space:nowrap}
+  .opening-btn:active{transform:translateY(1px)}
   .progress .score{flex:none;display:flex;align-items:baseline;gap:4px;font-weight:900;white-space:nowrap}
   .progress .score b{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
   .progress .score span{font-size:12px;color:var(--sub)}
@@ -56,6 +60,7 @@
   .hero .cap{position:absolute;left:14px;bottom:14px;background:rgba(10,22,34,.82);color:#fff;padding:8px 14px;border-radius:10px;font-weight:900;font-size:clamp(15px,3.4vw,20px)}
   .start-body{padding:20px}
   .start-body p{margin:0 0 14px;line-height:1.75;color:var(--sub);font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
   .chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
   .opt-label{font-weight:900;font-size:14px;margin:0 0 8px}
   .seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -114,9 +119,6 @@
   .rank-sub{color:var(--sub);font-weight:500;line-height:1.7;margin:0 0 20px}
   .result-btns{display:grid;gap:10px;max-width:440px;margin:0 auto}
   .ghost-btn{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:14px;font-size:16px;font-weight:900}
-  .quiz-exit-row{display:none}
-  body.quiz-active .quiz-exit-row{display:block}
-  .quiz-exit-row .ghost-btn{display:block;width:100%;max-width:440px;margin:0 auto}
   .sound-note{font-weight:700}
   .review{padding:4px 20px 22px}
   .review h3{font-size:16px;font-weight:900;margin:14px 0 10px}
@@ -130,6 +132,7 @@
   .foot{margin-top:16px;text-align:center;color:var(--sub);font-size:12px;line-height:1.7;padding:0 8px}
   [hidden]{display:none !important}
   @media (max-width:760px){
+    /* タイトルと「オープニングを聞く」は1行に並べる */
     .sign{flex-wrap:nowrap}
     .sign-title{flex:0 1 auto;min-width:0}
     .sign-actions{flex:none;flex-wrap:nowrap;margin-left:auto}
@@ -140,6 +143,7 @@
     .sign-title{gap:10px}
     .sign h1{font-size:clamp(14px,4.4vw,19px);letter-spacing:.01em}
     .sign-actions{gap:6px}
+    .opening-btn{font-size:clamp(11.5px,3.45vw,14px);padding:6px 8px}
     .bgm-btn{font-size:clamp(10.5px,3vw,13px);padding:6px 7px}
     .btn-note{display:none}
     .review-item{flex-wrap:wrap}
@@ -151,6 +155,7 @@
   }
   @media (max-width:340px){
     .sign h1{font-size:4.2vw}
+    .opening-btn{font-size:3.3vw;padding:6px 6px}
     .bgm-btn{font-size:2.8vw;padding:6px 5px}
   }
   @media (max-width:400px){
@@ -169,7 +174,6 @@
     }
     body.quiz-active .sign{flex:none}
     body.quiz-active .foot{display:none}
-    body.quiz-active .quiz-exit-row{flex:none;margin-top:auto;padding-top:8px}
     #quizScreen{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:8px}
     #quizScreen .progress{flex:none;padding:10px 12px 0;gap:8px}
     #quizScreen .qnum{font-size:14px}
@@ -204,7 +208,7 @@
     body.quiz-active .sign{padding:8px 14px 12px}
     body.quiz-active .sign .mark{width:36px;height:36px;font-size:16px}
     body.quiz-active .sign h1{font-size:20px}
-    body.quiz-active .bgm-btn{min-height:40px}
+    body.quiz-active .opening-btn,body.quiz-active .bgm-btn{min-height:40px}
     #quizScreen{margin-top:6px}
     #quizScreen .progress{padding-top:8px}
     #quizScreen .photo{min-height:52px;margin-top:6px}
@@ -212,6 +216,69 @@
     #quizScreen .qtext h2{font-size:17px}
     #quizScreen .choices{padding-top:8px;padding-bottom:10px}
     #quizScreen .choice{min-height:50px;padding:8px 10px;font-size:14px}
+  }
+  /* ===== 車両一覧 ===== */
+  .list-btn{display:block;width:100%;margin-top:10px}
+  .list-btn,#resultListBtn{background:var(--list-btn-bg);border-color:var(--list-btn-line);color:var(--list-btn-ink)}
+  .list-btn:hover,#resultListBtn:hover{background:var(--list-btn-bg-hover)}
+  .list-head{padding:18px 20px 0}
+  .list-head-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .list-head h2{margin:0;font-size:clamp(20px,4vw,26px);font-weight:900;letter-spacing:.03em}
+  .list-back{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;font-weight:900;font-size:14px;min-height:44px}
+  .list-lead{margin:10px 0 0;color:var(--sub);font-weight:500;line-height:1.7}
+  .list-tools{padding:14px 20px 4px}
+  .list-search{width:100%;font:inherit;font-weight:700;color:var(--ink);background:var(--chip);
+    border:2px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px}
+  .list-search:focus{outline:none;border-color:var(--accent)}
+  .list-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .list-filters button{border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;min-height:44px}
+  .list-filters button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){.list-filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}}
+  .list-count{margin:12px 0 0;color:var(--sub);font-size:13px;font-weight:900}
+  .list-groups{padding:6px 20px 22px}
+  .list-group h3{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;margin:22px 0 12px}
+  .list-group h3 .dot{flex:none;width:12px;height:12px;border-radius:50%}
+  .list-group h3 .gcount{color:var(--sub);font-size:13px;font-weight:900}
+  .list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .veh-card{display:block;width:100%;text-align:left;padding:0;overflow:hidden;background:var(--panel);
+    color:var(--ink);border:2px solid var(--line);border-radius:14px;min-height:0}
+  .veh-card:hover{border-color:var(--accent)}
+  .veh-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--chip)}
+  .veh-body{display:block;padding:10px 12px 12px}
+  .veh-name{display:block;font-weight:900;font-size:15px;line-height:1.45}
+  .veh-meta{display:block;margin-top:4px;color:var(--sub);font-size:12.5px;font-weight:700;line-height:1.5}
+  .list-empty{padding:28px 20px 34px;text-align:center;color:var(--sub);font-weight:900;line-height:1.8}
+  .detail-overlay{position:fixed;inset:0;z-index:50;background:rgba(6,14,22,.74);
+    display:grid;place-items:center;padding:16px;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .detail-box{position:relative;background:var(--panel);color:var(--ink);width:100%;max-width:640px;
+    max-height:100%;overflow-y:auto;border-radius:18px;box-shadow:var(--shadow)}
+  .detail-photo img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--chip)}
+  .detail-close{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;
+    border:0;border-radius:50%;background:rgba(10,22,34,.82);color:#fff;font-size:20px;font-weight:900;line-height:1}
+  .detail-body{padding:16px 20px 20px}
+  .detail-body h3{margin:0 0 6px;font-size:clamp(18px,4vw,23px);font-weight:900;line-height:1.45}
+  .detail-meta{color:var(--sub);font-size:13px;font-weight:900;margin:0 0 10px}
+  .detail-desc{margin:0;line-height:1.8;font-weight:500}
+  .detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .detail-actions .big-btn{padding:13px;font-size:16px}
+  .detail-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .detail-nav .ghost-btn{padding:11px;font-size:14.5px}
+  body.detail-open{overflow:hidden}
+  @media (max-width:620px){
+    .list-head{padding:14px 14px 0}
+    .list-tools{padding:12px 14px 2px}
+    .list-groups{padding:2px 14px 18px}
+    .list-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+    .veh-name{font-size:13.5px}
+    .veh-meta{font-size:11.5px}
+    .veh-body{padding:8px 10px 10px}
+    .list-group h3{font-size:16px;margin:18px 0 10px}
+    .list-filters button{font-size:13px;padding:6px 11px}
+    .detail-overlay{padding:10px;padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .detail-body{padding:14px 16px 16px}
+    .detail-actions{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion: reduce){.bar i{transition:none}}
 </style>
@@ -224,6 +291,7 @@
       <h1>電車 名前当てクイズ</h1>
     </div>
     <div class="sign-actions">
+      <button class="opening-btn" id="openingBtn" type="button"><span class="btn-note" aria-hidden="true">♪ </span>オープニングを聞く</button>
       <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true" aria-label="BGMのオン・オフ"><span class="btn-note" aria-hidden="true">♪ </span>BGM</button>
     </div>
   </header>
@@ -235,18 +303,25 @@
     </div>
     <div class="start-body">
       <p>写真を見て、電車の名前を4つの選択肢から選んでください。近鉄電車は特急・一般車・ケーブルカー・事業用車まで現役の全形式が登場します。他社の電車も混ざる「全部」モードと、近鉄だけの「近鉄全車両」モードが選べます。</p>
+      <div class="chips">
+        <span class="chip">全76問プール</span>
+        <span class="chip">うち近鉄67問・全95形式名</span>
+        <span class="chip">4択・ヒントあり</span>
+        <span class="chip">出題順は毎回シャッフル</span>
+      </div>
       <p class="opt-label">出題範囲</p>
       <div class="seg" id="rangeSeg" role="group" aria-label="出題範囲">
-        <button type="button" data-range="all" aria-pressed="false">全部（76問）</button>
-        <button type="button" data-range="kintetsu" aria-pressed="true">近鉄全車両（67問）</button>
+        <button type="button" data-range="all" aria-pressed="true">全部（76問）</button>
+        <button type="button" data-range="kintetsu" aria-pressed="false">近鉄全車両（67問）</button>
       </div>
       <p class="opt-label">問題数</p>
       <div class="seg" id="countSeg" role="group" aria-label="問題数">
         <button type="button" data-count="10" aria-pressed="true">10問</button>
         <button type="button" data-count="20" aria-pressed="false">20問</button>
-        <button type="button" data-count="0" aria-pressed="false" id="allCountBtn">全問（67問）</button>
+        <button type="button" data-count="0" aria-pressed="false" id="allCountBtn">全問（76問）</button>
       </div>
       <button class="big-btn" id="startBtn" type="button">クイズをはじめる</button>
+      <button class="ghost-btn list-btn" id="listBtn" type="button">車両一覧を見る（全76種）</button>
       <p class="note sound-note">音が出ないときは：iPhoneの消音モード（側面スイッチ、またはコントロールセンターの消音）を解除して音量を上げ、もう一度タップしてください。音は最初のタップで鳴り始めます。</p>
       <p class="note">最初のタップ／スタート時に、近鉄名古屋駅の伊勢志摩方面特急で使われる案内音をイメージしたオープニングが鳴ります。ウェストミンスターチャイムに続いて、ヴィクター・ヤング作曲「Around the World」の冒頭の旋律が流れます。これは近鉄公式ホームページやYouTubeの音源ファイルを使ったものではなく、近鉄の編曲・録音をコピーしたものでもありません。旋律をもとに、このページの中でWebAudioで自前に合成した音です。その後のBGMは、発車メロディ風のオリジナル曲に車輪の「ガタンゴトン」を合わせた生成音楽で、右上の「♪ BGM」で止められます。正解すると、その車両ごとに音程・音色・鳴らし方の違う汽笛が鳴ります（実車の録音ではなく、車両のタイプに合わせて合成した音です）。近鉄の車両は2026年12月時点の現役形式をすべて収録しています。写真で見分けのつかない派生形式（1220系・6400系など）は1問にまとめ、答えに全形式名を併記しています。</p>
     </div>
@@ -354,9 +429,6 @@
       <button class="big-btn" id="nextBtn" type="button">次の問題へ</button>
     </div>
   </section>
-  <div class="quiz-exit-row">
-    <button class="ghost-btn" id="quizExitBtn" type="button">終了する</button>
-  </div>
 
   <section class="card" id="resultScreen" hidden>
     <div class="result-body">
@@ -367,8 +439,8 @@
       <div class="result-btns">
         <button class="big-btn" id="retryBtn" type="button">もう一度挑戦する</button>
         <button class="ghost-btn" id="retryWrongBtn" type="button" hidden>間違えた問題だけもう一度</button>
+        <button class="ghost-btn" id="resultListBtn" type="button">車両一覧を見る（全76種）</button>
         <button class="ghost-btn" id="backBtn" type="button">設定に戻る</button>
-        <button class="ghost-btn" id="resultExitBtn" type="button">終了する</button>
       </div>
     </div>
     <div class="review">
@@ -377,7 +449,44 @@
     </div>
   </section>
 
+  <section class="card" id="listScreen" hidden>
+    <div class="list-head">
+      <div class="list-head-row">
+        <button class="list-back" id="listBackBtn" type="button">← 戻る</button>
+        <h2>車両一覧</h2>
+      </div>
+      <p class="list-lead">クイズに登場する全76種（近鉄67種・全95形式名＋他社9種）。車両をタップすると、大きな写真と説明が見られます。</p>
+    </div>
+    <div class="list-tools">
+      <input class="list-search" id="listSearch" type="search" placeholder="車両名で検索（例：ひのとり、8000）" aria-label="車両名で検索">
+      <div class="list-filters" id="listFilters" role="group" aria-label="分類で絞り込む"></div>
+      <p class="list-count" id="listCount" aria-live="polite"></p>
+    </div>
+    <div class="list-groups" id="listGroups"></div>
+    <p class="list-empty" id="listEmpty" hidden>該当する車両がありません。<br>検索のことばや分類を変えてみてください。</p>
+  </section>
+
   <p class="foot">写真は各車両の実車写真です。車両番号や行先表示も手がかりになります。</p>
+</div>
+
+<div class="detail-overlay" id="detailOverlay" hidden>
+  <div class="detail-box" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="detail-photo" id="detailPhoto"></div>
+    <button class="detail-close" id="detailClose" type="button" aria-label="閉じる">×</button>
+    <div class="detail-body">
+      <h3 id="detailName"></h3>
+      <p class="detail-meta" id="detailMeta"></p>
+      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-actions">
+        <button class="big-btn" id="detailWhistle" type="button">♪ 汽笛を聞く</button>
+        <button class="ghost-btn" id="detailQuiz" type="button">この車両で1問クイズ</button>
+      </div>
+      <div class="detail-nav">
+        <button class="ghost-btn" id="detailPrev" type="button">← 前の車両</button>
+        <button class="ghost-btn" id="detailNext" type="button">次の車両 →</button>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 /* [写真, 答え, 分類, タグ, ヒント, 解説] 分類: L特急 T観光団体 A一般(大阪名古屋) N一般(奈良京都) M一般(南大阪) Kけいはんな・ケーブル W事業用 O他社 */
@@ -466,7 +575,7 @@ var QUESTIONS = RAW.map(function(r){
 var KINTETSU = QUESTIONS.map(function(q,i){return i;}).filter(function(i){return QUESTIONS[i].cat!=="O";});
 
 var order=[], pos=0, score=0, streak=0, answered=false, results=[];
-var rangeSel="kintetsu", countSel=10, lastPool=null;
+var rangeSel="all", countSel=10, lastPool=null;
 var $=function(id){return document.getElementById(id);};
 
 function shuffle(a){
@@ -679,6 +788,192 @@ function showResult(){
   });
   window.scrollTo(0,0);
 }
+
+/* ===== 車両一覧 =====
+   写真は出題用にHTMLへ置いた静的な<img>を複製して使う（答え合わせと
+   同じ方式）。JavaScriptで画像URLを組み立てない。 */
+var CAT_INFO=[
+  ["L","近鉄特急","#e4571d","特急"],
+  ["T","近鉄 観光・団体","#7a4fa3","観光・団体"],
+  ["A","近鉄 一般車（大阪・名古屋）","#2470b8","大阪・名古屋"],
+  ["N","近鉄 一般車（奈良・京都）","#0e7c4a","奈良・京都"],
+  ["M","近鉄 一般車（南大阪）","#c94f7c","南大阪"],
+  ["K","近鉄 けいはんな線・ケーブル","#009a8c","けいはんな・ケーブル"],
+  ["W","近鉄 事業用車","#a67c00","事業用車"],
+  ["O","他社の車両","#5b6b7a","他社"]
+];
+var CAT_LABEL={};
+CAT_INFO.forEach(function(c){CAT_LABEL[c[0]]=c[1];});
+var listBuilt=false, listFilter="all", listReturn="start";
+var listCards=[], listGroupEls=[], visibleIdx=[], detailIdx=-1;
+function buildList(){
+  if(listBuilt)return;
+  listBuilt=true;
+  var filters=$("listFilters");
+  var mkFilter=function(value,label,count){
+    var b=document.createElement("button");
+    b.type="button";
+    b.setAttribute("data-filter",value);
+    b.setAttribute("aria-pressed",value==="all"?"true":"false");
+    b.textContent=label+"（"+count+"）";
+    b.addEventListener("click",function(){
+      listFilter=value;
+      Array.prototype.forEach.call(filters.children,function(x){
+        x.setAttribute("aria-pressed",x===b?"true":"false");
+      });
+      applyListFilter();
+    });
+    filters.appendChild(b);
+  };
+  mkFilter("all","全部",QUESTIONS.length);
+  CAT_INFO.forEach(function(c){
+    mkFilter(c[0],c[3],
+      QUESTIONS.filter(function(q){return q.cat===c[0];}).length);
+  });
+  var groups=$("listGroups");
+  CAT_INFO.forEach(function(c){
+    var items=QUESTIONS.map(function(q,i){return i;})
+      .filter(function(i){return QUESTIONS[i].cat===c[0];});
+    if(!items.length)return;
+    var sec=document.createElement("div");
+    sec.className="list-group";
+    var h=document.createElement("h3");
+    var dot=document.createElement("span");
+    dot.className="dot"; dot.style.background=c[2];
+    dot.setAttribute("aria-hidden","true");
+    var title=document.createElement("span");
+    title.textContent=c[1];
+    var cnt=document.createElement("span");
+    cnt.className="gcount"; cnt.textContent=items.length+"種";
+    h.appendChild(dot); h.appendChild(title); h.appendChild(cnt);
+    sec.appendChild(h);
+    var grid=document.createElement("div");
+    grid.className="list-grid";
+    items.forEach(function(idx){
+      var q=QUESTIONS[idx];
+      var card=document.createElement("button");
+      card.type="button"; card.className="veh-card";
+      card.setAttribute("aria-label",q.answer+"の詳細を見る");
+      var img=photoImgs[q.key].cloneNode(false);
+      img.removeAttribute("data-key"); img.removeAttribute("aria-hidden");
+      img.className=""; img.alt=q.answer; img.loading="lazy";
+      var body=document.createElement("span");
+      body.className="veh-body";
+      var name=document.createElement("span");
+      name.className="veh-name"; name.textContent=q.answer;
+      var meta=document.createElement("span");
+      meta.className="veh-meta";
+      meta.textContent=q.cat==="O" ? q.tags.join(" ・ ") : q.tags[1];
+      body.appendChild(name); body.appendChild(meta);
+      card.appendChild(img); card.appendChild(body);
+      card.addEventListener("click",function(){openDetail(idx);});
+      grid.appendChild(card);
+      listCards.push({idx:idx,el:card,group:sec});
+    });
+    sec.appendChild(grid);
+    groups.appendChild(sec);
+    listGroupEls.push(sec);
+  });
+}
+function applyListFilter(){
+  var query=$("listSearch").value.replace(/\s+/g,"").toLowerCase();
+  visibleIdx=[];
+  listCards.forEach(function(c){
+    var q=QUESTIONS[c.idx];
+    var hay=(q.answer+q.tags.join("")+CAT_LABEL[q.cat]+q.desc)
+      .replace(/\s+/g,"").toLowerCase();
+    var show=(listFilter==="all"||q.cat===listFilter) &&
+             (!query||hay.indexOf(query)>=0);
+    c.el.hidden=!show;
+    if(show)visibleIdx.push(c.idx);
+  });
+  listGroupEls.forEach(function(sec){
+    var any=listCards.some(function(c){return c.group===sec&&!c.el.hidden;});
+    sec.hidden=!any;
+  });
+  $("listCount").textContent=visibleIdx.length+"種を表示中";
+  $("listEmpty").hidden=visibleIdx.length>0;
+}
+function openList(from){
+  buildList();
+  listReturn=from;
+  document.body.classList.remove("quiz-active");
+  $("startScreen").hidden=true;
+  $("resultScreen").hidden=true;
+  $("quizScreen").hidden=true;
+  $("listScreen").hidden=false;
+  applyListFilter();
+  window.scrollTo(0,0);
+}
+function closeList(){
+  $("listScreen").hidden=true;
+  if(listReturn==="result")$("resultScreen").hidden=false;
+  else $("startScreen").hidden=false;
+  window.scrollTo(0,0);
+}
+function openDetail(idx){
+  detailIdx=idx;
+  var q=QUESTIONS[idx];
+  var photo=$("detailPhoto");
+  photo.innerHTML="";
+  var img=photoImgs[q.key].cloneNode(false);
+  img.removeAttribute("data-key"); img.removeAttribute("aria-hidden");
+  img.className=""; img.alt=q.answer; img.loading="eager";
+  photo.appendChild(img);
+  $("detailName").textContent=q.answer;
+  $("detailMeta").textContent=CAT_LABEL[q.cat]+" ・ "+q.tags.join(" ・ ");
+  $("detailDesc").textContent=q.desc;
+  $("detailOverlay").hidden=false;
+  document.body.classList.add("detail-open");
+  $("detailClose").focus({preventScroll:true});
+}
+function closeDetail(){
+  $("detailOverlay").hidden=true;
+  document.body.classList.remove("detail-open");
+  detailIdx=-1;
+}
+function stepDetail(dir){
+  if(detailIdx<0||!visibleIdx.length)return;
+  var at=visibleIdx.indexOf(detailIdx);
+  if(at<0)at=0;
+  openDetail(visibleIdx[(at+dir+visibleIdx.length)%visibleIdx.length]);
+}
+$("listBtn").addEventListener("click",function(){openList("start");});
+$("resultListBtn").addEventListener("click",function(){openList("result");});
+$("listBackBtn").addEventListener("click",closeList);
+$("listSearch").addEventListener("input",applyListFilter);
+$("detailClose").addEventListener("click",closeDetail);
+$("detailPrev").addEventListener("click",function(){stepDetail(-1);});
+$("detailNext").addEventListener("click",function(){stepDetail(1);});
+$("detailOverlay").addEventListener("click",function(e){
+  if(e.target===this)closeDetail();
+});
+document.addEventListener("keydown",function(e){
+  if($("detailOverlay").hidden)return;
+  if(e.key==="Escape")closeDetail();
+  else if(e.key==="ArrowLeft")stepDetail(-1);
+  else if(e.key==="ArrowRight")stepDetail(1);
+});
+$("detailWhistle").addEventListener("click",function(){
+  if(detailIdx<0)return;
+  /* 明示的に押された汽笛は、BGMがオフでも鳴らす */
+  if(!ensureAudio(true))return;
+  var q=QUESTIONS[detailIdx];
+  var play=function(){if(audioCtx.state==="running")playWhistle(q);};
+  if(audioCtx.state==="running")play();
+  else{
+    var p=resumeAudio();
+    if(p&&p.then)p.then(play,play);
+    else play();
+  }
+});
+$("detailQuiz").addEventListener("click",function(){
+  if(detailIdx<0)return;
+  var idx=detailIdx;
+  closeDetail();
+  $("listScreen").hidden=true;
+  startQuiz([idx]);
+});
 
 /* ===== BGM：オリジナル生成音楽（発車メロディ風＋ガタンゴトン） ===== */
 var audioCtx=null, bgmOn=true, bgmTimer=null, nextNoteTime=0, step=0;
@@ -1165,7 +1460,8 @@ function chime(ok,q){
 function onGesture(e){
   var t=e.target;
   var onBgmBtn=!!(t&&t.closest&&t.closest("#bgmBtn"));
-  if(bgmOn){
+  var onOpeningBtn=!!(t&&t.closest&&t.closest("#openingBtn"));
+  if(bgmOn||onOpeningBtn){
     if(e.type==="click")unlockAudio();
     else ensureAudio(false);
   }
@@ -1196,6 +1492,10 @@ $("bgmBtn").addEventListener("click",function(){
     stopOpening(); stopBgm(); pauseSilentAudio();
   }
 });
+$("openingBtn").addEventListener("click",function(){
+  if(openingActive())return;
+  playOpening();
+});
 
 /* ===== 設定・操作 ===== */
 function segWire(id,fn){
@@ -1211,7 +1511,6 @@ segWire("rangeSeg",function(b){
   rangeSel=b.getAttribute("data-range");
   $("allCountBtn").textContent="全問（"+poolFor(rangeSel).length+"問）";
 });
-$("allCountBtn").textContent="全問（"+poolFor(rangeSel).length+"問）";
 segWire("countSeg",function(b){countSel=Number(b.getAttribute("data-count"));});
 
 $("startBtn").addEventListener("click",function(){
@@ -1225,26 +1524,13 @@ $("retryWrongBtn").addEventListener("click",function(){
   startBgm();
   startQuiz(results.filter(function(r){return !r.ok;}).map(function(r){return r.idx;}));
 });
-function returnToStart(){
+$("backBtn").addEventListener("click",function(){
   document.body.classList.remove("quiz-active");
-  $("quizScreen").hidden=true;
   $("resultScreen").hidden=true;
   $("scoreBox").hidden=true;
   $("startScreen").hidden=false;
   window.scrollTo(0,0);
-}
-function finishApp(){
-  bgmOn=false;
-  stopOpening();
-  stopBgm();
-  pauseSilentAudio();
-  if(audioCtx&&audioCtx.state!=="closed")audioCtx.close();
-  window.close();
-  if(!window.closed)document.documentElement.replaceChildren();
-}
-$("backBtn").addEventListener("click",returnToStart);
-$("quizExitBtn").addEventListener("click",finishApp);
-$("resultExitBtn").addEventListener("click",finishApp);
+});
 $("hintBtn").addEventListener("click",function(){
   $("hintText").classList.add("show");
   $("hintBtn").hidden=true;
